@@ -1,5 +1,538 @@
 
 export const projects = [
+       {
+    title: "Templating a Serverless Application using CloudFormation",
+    category: "SECURITY",
+    steps: "29 steps",
+    estimate: "20 min",
+    state: "Ready",
+    image: "/templating-serverless.png",
+    detail: ` Templating a Serverless Application using CloudFormation
+    
+Step 1    
+Confirm region is set to N. Virginia (us-east-1)
+
+
+Step 2
+In the top navigation bar search box, type:
+cloudformation
+
+The website endpoint opens in a new browser tab (or window).
+
+
+Step 3
+On the Stacks page, click the stack name that starts with LabStack- and ends with -0.
+
+On the LabStack page, click the Outputs tab.
+For the SamArtifactBucket key, under Value, select (highlight) and copy the provided value, and then paste it in the text editor of your choice on your device.
+Repeat for the GitLabInstanceURL key. 
+Repeat for the GitLabInstancePassword key. 
+For the VsCodeEndpoint key, under Value, click the value link.
+
+Enter Password
+
+- The VS Code IDE (integrated development environment) opens in a new browser tab (or window).
+- Keep the AWS CloudFormation console browser tab open. You return to it.
+
+
+Step 4
+Open (double click) the commands.txt file.
+In the top file window, review the contents.
+
+- This file contains AWS Command Line Interface (AWS CLI) commands and AWS SAM CLI commands that you use in later steps.
+
+
+Step 5 
+In the bottom terminal window, at the command prompt, run (type the command and press Enter):
+
+aws configure list
+
+- You can also copy-paste this text. If you receive an undefined value when you paste this, try again.
+
+Review the pre-configured default AWS profile that uses the AWS Region, us-east-1.
+
+To check the git version, run:
+git --version
+
+To check the SAM CLI version, run:
+sam --version
+
+
+Step 6
+To initialize a new serverless application, run:
+sam init
+
+For "Which template source would you like to use?", review the available options.
+For Choice, type: 1, and then press Enter.
+
+- For the terminal questions that follow, press Enter after entering each value in the terminal
+
+
+Step 7
+For "Choose an AWS Quick Start application template," review the available options.
+For Template, type: 1
+
+For "Use the most popular runtime and package type?", type: n
+For "Which runtime would you like to use?", type the number for python3.11
+
+For "What package type would you like to use?", type: 1
+For "Would you like to enable X-Ray tracing on the function(s) in your application?", type: n
+For "Would you like to enable monitoring using CloudWatch Application Insights?", type: n
+For "Would you like to set Structured Logging in JSON format on your Lambda functions?", type: y
+For Project name [sam-app], type:
+
+HelloWorld
+
+and press Enter.
+
+- Make sure you use only this project name. 
+
+Review the details of the HelloWorld project configuration.
+
+- The SAM CLI downloads your starting template and creates the application project directory structure on your local machine. 
+
+
+Step 8
+In the Explorer window, click to expand the HelloWorld folder.
+
+Open (double click) the samconfig.toml file.
+In the the file window, review the contents
+
+In the Explorer window, open the template.yaml file.
+In the file window, review the Globals section of the template.
+Review the HelloWorldFunction resource.
+
+- AWS::Serverless::Function creates a Lambda function, AWS Identity and Access Management (IAM) execution role, and event source mappings that invoke the function.
+
+Review to confirm that the runtime is set to Python 3.11
+
+
+Step 9
+Review the Events property of the HelloWorldFunction.
+
+Behind the scenes, SAM creates an implicit AWS::Serverless::Api as the event source for the HelloWorldFunction function. This API defaults to a StageName called "Prod" that cannot be configured.
+
+Review the Outputs section of the template.
+In the Explorer window, click to expand the hello_world folder.
+Open the app.py file
+
+In the file window, review the contents.
+
+This file contains the Lambda function code. 
+
+In the Explorer window, open the requirements.txt file.
+
+
+Step 10
+In the file window, review the contents.
+
+This file contains any Python dependencies that your Lambda function requires.
+
+In the bottom terminal, to change current directory to the project HelloWorld folder, run:
+
+cd HelloWorld
+
+To validate that the template.yaml file is valid, run:
+
+sam validate
+
+To build your application and prepare for deployment, run:
+
+sam build
+
+Review the build output file that now exists in your project directory
+
+
+Step 11
+In the terminal, run:
+
+sam deploy --help
+
+Review the "sam deploy" command options listed in the output.
+
+
+Step 12
+To open the commands.txt file window, click the tab.
+On line 3, to replace CODE_BUCKET_NAME, paste the S3 bucket name that you copied earlier.
+
+- In this command, we are specifying a preprovisioned S3 bucket as the location where artifacts referenced in the template are uploaded.
+- We use the --no-resolve-s3 option so that the SAM CLI will not automatically create and resolve a managed default S3 bucket.
+
+From the top window, copy-paste the line 3 command to the bottom terminal.
+
+- If a pop-up box appears that asks if a cloud domain can see text and images copied to the clipboard, click Allow.
+
+Review the output
+
+
+Step 13
+For "Deploy this changeset?", type: y
+While the stack is creating, review the CloudFormation events
+
+When the CloudFormation stack is successfully deployed, review its output.
+
+Step 14
+Return to the AWS CloudFormation console in the other browser tab.
+
+In the left Stacks pane, choose HelloWorld.
+In the right HelloWorld pane, click the Outputs tab.
+Review three resources created by this CloudFormation stack.
+For the HelloWorldApi key, under Value, select (highlight) and copy the provided URL, and then paste it in your text editor.
+
+- You use the URL in a later step.
+
+Click the same URL.
+
+- It opens in a new browser tab (or window
+
+Step 15
+In the new browser tab, review the API Gateway endpoint URL.
+
+- This API is configured in the Events property section of the template.yaml file.
+Review the response from this API
+
+Step 16
+In the top navigation bar search box, type:
+lambda
+
+In the search results, under Services, click Lambda.
+
+On the Functions page, click the function name that starts with HelloWorld-HelloWorldFunction-.
+
+- The function name follows the format [SAM project name]-[function name]-[unique id]
+
+Step 17
+In the Function overview section, click API Gateway.
+On the Configuration tab, in the Triggers section, review the API endpoint for HelloWorld API Gateway.
+
+- You opened this API endpoint in an earlier step to invoke the HelloWorld-HelloWorldFunction.
+
+
+Step 18
+Click the Code tab.
+Review the function code.
+
+- For now, the function returns only a basic "hello world" message when it is invoked by the API Gateway endpoint
+
+Return to the VS Code IDE browser tab.
+In the Explorer window, open the lambda_function.py file.
+In the file window, copy the contents.
+
+In the Explorer window, open the app.py file.
+In the file window, delete the existing code
+
+Paste the lambda_function.py contents that you just copied.
+
+- Make sure to keep the indentations in the Python code blocks.
+
+Review the comments for each code block.
+
+- Pay close attention to these comments. You use them to complete the later DIY section of this 
+
+In the left sidebar, click to expand the menu.
+Choose File.
+Choose Save
+
+Step 19
+In the bottom terminal window, run:
+
+sam build
+
+In the Explorer window, open the commands.txt file.
+In the file window, on line 3, copy the "sam deploy" command.
+In the bottom terminal window, paste the command and press Enter.
+Review the CloudFormation stack changeset.
+For "Deploy this changeset?", type: y
+
+Review to confirm that the deployment was successful.
+
+- This deployment updates the Lambda function, HelloWorldFunction, with the code that you copied from lambda_function.py file.
+- Wait for the deployment to finish before 
+
+Step 20
+In the file window, on line 7, copy the command.
+To test HelloWorldFunction, in the bottom terminal window, paste the command and press Enter
+
+Review the output.
+
+- The Payload (response from the Lambda function) now returns a different response
+
+
+Step 21
+In a new browser tab address bar, paste the HelloWorldApi API Gateway endpoint URL that you copied in an earlier step and press Enter.
+Review the returned message
+
+. At the end of the URL, type:
+
+?id=1
+
+and press Enter.
+
+- Your full URL should look similar to the screenshot example.
+
+Review the returned message.
+
+
+Step 22
+In the next steps, you create a new code repository in GitLab self-managed on EC2, and push new code to the repository.
+
+1. In a new browser tab address bar, paste the GitLabInstanceURL that you copied in an earlier step and press Enter.
+2. For Username or primary email, type:
+
+root
+
+For Password, paste the GitLabPassword value that you copied earlier.
+Click Sign in
+
+Choose Create a project -> Choose Create blank project
+
+For Project name, type:
+sam_application
+
+For Project URL, choose root.
+For Visibility Level, keep or choose Private.
+For Project Configuration, clear the checkbox to deselect Initialize repository with a README.
+
+- Make sure you uncheck this option.
+
+Click Create project
+
+
+Step 23
+On the new project page, on the Code menu, under Clone with HTTP, click the copy icon to copy the URL, and then paste it in your text editor
+
+Return to the VS Code IDE browser tab.
+2. In the bottom terminal window, to check if you are in the HelloWorld folder, run:
+
+pwd
+
+To initiate a git repository in the HelloWorld folder, run:
+
+git init
+
+To add all files in the working directory to the staging area, run:
+
+git add .
+
+- Make sure to include the space and period (.) at the end of the command.
+
+To add a commit message, run:
+
+git commit -m 'first commit'
+
+
+Step 24
+To add the remote repository, sam_application, that you created earlier on GitLab, replacing the <GIT_REPO_URL> placeholder with the HTTP repository URL, run:
+
+git remote add origin <GIT_REPO_URL>
+
+To configure Git to not verify the SSL certificate when fetching or pushing over HTTP, run:
+
+git config http.sslVerify "false"
+
+- In this practice lab environment, the GitLab self-managed is using a self-signed certificate. This configuration should not be used in a production environment.
+
+To push the code to the Git repository, run:
+git push -u origin main
+
+In the pop-up box, to provide credentials to access the Git repository, type:
+root
+
+and press Enter
+
+In the pop-up box, paste the GitLabPassword that you copied in earlier step and press Enter
+Review to confirm that the "git push" command runs successfully
+
+Return to the sam_application repository on the GitLab self-managed browser tab.
+Review the files that you just successfully pushed to this repository.
+
+- You might need to refresh the page. 
+
+
+Step 27
+DIY Goals -? Add a DynamoDB table to the AWS SAM Template & Deploy the AWS SAM Table
+
+To add a DynamoDB table it is required to add YAML to the Template.yaml file. 
+You can find the official documentation at https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-resource-simpletable.html
+
+The code snippet must follow the correct indentation to run correctly and usually sits level with functions and indeneted of Resources. 
+Code snippet below.
+
+  SimpleTable:
+    Type: AWS::Serverless::SimpleTable
+    Properties:
+      TableName: app_table
+      PrimaryKey:
+        Name: MyPrimaryKey
+        Type: String
+      ProvisionedThroughput:
+        ReadCapacityUnits: 5
+        WriteCapacityUnits: 5
+      Tags:
+        Department: Engineering
+        AppType: Serverless  
+
+The table must call the correctly defined table as defined within the Lambda Function. Primary Key and Tags can be defined by the user and are not strict.
+
+Here is the full YAMLcode
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  HelloWorld
+
+  Sample SAM Template for HelloWorld
+
+# More info about Globals: https://github.com/awslabs/serverless-application-model/blob/master/docs/globals.rst
+Globals:
+  Function:
+    Timeout: 3
+
+    # You can add LoggingConfig parameters such as the Logformat, Log Group, and SystemLogLevel or ApplicationLogLevel. Learn more here https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-resource-function.html#sam-function-loggingconfig.
+    LoggingConfig:
+      LogFormat: JSON
+Resources:
+  HelloWorldFunction:
+    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+    Properties:
+      CodeUri: hello_world/
+      Handler: app.lambda_handler
+      Runtime: python3.11
+      Architectures:
+      - x86_64
+      Events:
+        HelloWorld:
+          Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+          Properties:
+            Path: /hello
+            Method: get
+  SimpleTable:
+    Type: AWS::Serverless::SimpleTable
+    Properties:
+      TableName: app_table
+      PrimaryKey:
+        Name: MyPrimaryKey
+        Type: String
+      ProvisionedThroughput:
+        ReadCapacityUnits: 5
+        WriteCapacityUnits: 5
+      Tags:
+        Department: Engineering
+        AppType: Serverless  
+
+
+Step 28        
+To deploy the code with the correct IAM permissions you must run the following. 
+
+sam deploy --stack-name HelloWorld --s3-bucket code-bucket-1fc813a0 --template-file .aws-sam/build/template.yaml --no-resolve-s3 --capabilities CAPABILITY_IAM
+
+By adding --capabilities CAPABILITY_IAM which is a single CLI flag that acts as an explicit approval switch for AWS CloudFormation. Whenever a template creates or modifies IAM roles or policies such as the execution role SAM generates automatically for the HelloWorldFunction CluadFormation pauses and asks you to confirm that you are okay with IAM changes happening.
+
+
+Step 29
+Extra code -> below is the corresponsing Lambda_function.py that executes a DynamoDB table build
+
+
+# Runtime: Python 3.7
+# This Lambda function displays informational messages about the state of the application.
+# Please review the comments for each code block to help you understand the execution of this Lambda function.
+
+import os
+import json
+import boto3
+import logging
+from datetime import datetime
+from botocore.exceptions import ClientError
+
+# AWS Lambda Function Logging in Python - More info: https://docs.aws.amazon.com/lambda/latest/dg/python-logging.html
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+
+session = boto3.Session()
+# Boto3 - DynamoDB Client - Mode Info: https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/dynamodb.html
+dynamodb = session.resource("dynamodb")
+
+# You can use SAM (template.yaml) to automatically create a table in DynamoDB
+# (AWS :: Serverless :: SimpleTable), to choose the name remember to use the TableName parameter
+# https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-resource-simpletable.html
+# Table name to fetch a message
+table_name = 'app_table'
+
+app_table = dynamodb.Table(table_name)
+
+# The Lambda handler is the first function that executes in your code.
+def lambda_handler(event, context):
+
+    # context – AWS Lambda uses this parameter to provide runtime information to your handler.
+    # event – AWS Lambda uses this parameter to pass in event data to the handler. This parameter is usually of the Python dict type.
+    # AWS Lambda function Python handler - https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html
+
+    # Event received from API Gateway Lambda Proxy Integration
+    #
+    #   In Lambda proxy integration, when a client submits an API request, API Gateway passes
+    # to the integrated Lambda function the raw request as-is in event parameter
+    # Input Format https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-lambda-proxy-integrations.html#api-gateway-simple-proxy-for-lambda-input-format
+
+    print('Received event: ' + json.dumps(event, indent=2))
+
+    # variable with informational message - This message will be printed if there is no Query String
+    msg = 'Template message created'
+
+    # On the World Wide Web, a query string is a part of a uniform resource locator (URL) that assigns values to specified parameters.
+    # https://en.wikipedia.org/wiki/Query_string
+    queryStringParameters = event.get('queryStringParameters')
+    if queryStringParameters is not None:
+        # Found the QueryStringParameter, searching for the id key, for example, Query String => id=1
+        id = queryStringParameters.get('id')
+        if id is not None:
+            # Found the id, usually you use the query string parameter to filter, paginate
+            # or search the database for information, in this lab we will only display a message.
+
+            # Uncomment the two lines below if you configured DynamoDB in the SAM template
+            # str_id = str(id) # convert id to string to match with DynamoDB partition key type
+            # msg = 'Template with message {}'.format(get_item(str_id))
+
+            # Comment the line below if you going to use DynamoDB
+            msg = 'Template with message id = {}'.format(id)
+
+
+    # In Lambda proxy integration, API Gateway requires the backend Lambda function to return output
+    # to API Gateway, then API Gateway sends the return to the client
+    # Output format: https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-lambda-proxy-integrations.html#api-gateway-simple-proxy-for-lambda-output-format
+    response = {
+        'statusCode': '200',
+        'body': msg,
+        'headers': {
+            'Content-Type': 'application/json',
+        }
+    }
+
+    return response
+
+
+# Use this function to search for a message in DynamoDB, note that this function will only find the table if
+# It was created in SAM (template.yaml) with the name declared at the beginning of this function (variable table_name)
+def get_item(id):
+    try:
+        ret = app_table.get_item(
+            Key={ 'id': id }
+        )
+        logger.info({"operation": "query a item", "details": ret})
+
+        if 'Item' not in ret:
+            print("I found the table but there is no item in it with this id, you can create an item in DynamoDB using the console.")
+
+        # Return the Item - https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/dynamodb.html#DynamoDB.Client.get_item
+        return ret['Item']
+    except ClientError as err:
+        logger.debug({"operation": "query a item", "details": err})
+        if err.response['Error']['Code'] == 'ResourceNotFoundException':
+            print("I didn't find the table, did you create the resource in the template.yaml (SAM template) and remember to deploy it?")
+        return err
+`,
+    sequence: ["Block public access", "Review policy history", "Notify data owners"]
+  },
       {
     title: "Troubleshooting API Gateway connections and AWS Lambda via CloudWatch Logs",
     category: "SECURITY",
