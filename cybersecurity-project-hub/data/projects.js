@@ -1,5 +1,358 @@
 
 export const projects = [
+    {
+    title: "Deploying API's gradually using Canary ",
+    category: "SECURITY",
+    steps: "29 steps",
+    estimate: "20 min",
+    state: "Ready",
+    image: "/deploying-api-gradually.png",
+    detail: ` Configuring API Canary deployment 
+    
+Step 1    
+Confirm region is set to N. Virginia (us-east-1)
+
+
+Step 2
+In the top navigation bar search box, type:
+cloudformation
+
+On the Stacks page, click the stack name that starts with LabStack- and ends with -0.
+
+
+Step 3
+For the VsCodeEndpoint key, under Value, select (highlight) and copy the provided link.
+
+- Optionally, you can click the URL while pressing Ctrl (on Windows) or Cmd (on Mac) to open it in a new browser tab. You can also open the context (right-click) menu, and then choose Open link.
+- If the VsCodeEndpoint key is not displayed, choose the stack that starts with LabStack- and ends with -1.
+
+In a new browser tab (or window) address bar, paste the URL that you just copied and press Enter (not shown).
+
+2. In the text box, type:
+(the password)
+
+Click Submit.
+
+- The VS Code IDE can take up to 30 seconds to load.
+
+Step 4
+In the bottom terminal window, at the command prompt, run (type the command and press Enter):
+
+python3 --version
+
+- Make sure to include the two dashes before version.
+- You can also copy-paste this text. If you receive an undefined value when you paste this, try again. The code should look similar to what is displayed in the screenshot example.
+
+Review the Python version, noting the second number (the minor version).
+
+- Your minor version might be different
+
+Step 5 
+To create a Python virtual environment, run:
+
+python3 -m venv .venv
+
+To activate the virtual environment, run:
+source .venv/bin/activate
+
+
+Step 6
+To install the AWS SAM command line interface (CLI), run:
+
+pip install aws-sam-cli 
+
+Wait for the AWS SAM CLI installation to finish before continuing.
+
+To initialize the AWS SAM template, run:
+sam init
+
+At the template source prompt, type 1 and press Enter.
+At the application template prompt, type 1 and press Enter.
+
+- You are choosing the Hello World Example template.
+
+
+Step 7
+At the most popular runtime and package type prompt, type y and press Enter.
+At the enable X-Ray prompt, press Enter to choose No (not shown).
+At the enable monitoring prompt, press Enter to choose No (not shown). 
+At the set Structured Logging in JSON format, press Enter to choose No (not shown).
+
+- Answer No to any additional monitoring or logging prompts.
+
+At the Project name prompt, type:
+
+MyAPI
+
+and press Enter.
+
+- The project name is case sensitive, and later steps will fail if you do not enter the name exactly as shown.
+
+After the process is completed, review the Generating application section.
+
+
+Step 8
+In the left Explorer window, click to expand the MyAPI folder. 
+Click to expand the hello_world folder.  
+Open (double-click) the app.py file.  
+In the file window, review the contents of the app.py file
+
+To better view the code in this file, delete all comments (not shown).
+
+- Delete """ comments (everything between three double quotes, including the quotes) and # comments (everything after the hash sign, including the hash sign).
+  
+After deleting comments, review the remaining code block.
+
+- The code should look similar to what is displayed in the screenshot example.
+
+In the left sidebar, click the menu icon (three lines) to expand the menu.
+2. Choose File.
+3. Choose Save
+
+Step 9
+In the left Explorer window, open (double-click) the template.yaml file.  
+In the file window, review the HelloWorldFunction section (lines 15–28).
+For Runtime, to replace the Python current minor version, type the minor version that you noted in an earlier step:
+
+- Your minor version might differ from the 11 in our screenshot example.
+
+In the left sidebar, click to expand the menu.
+Choose File.
+Choose Save
+
+
+Step 10
+In the bottom terminal window, run:  
+cd MyAPI 
+
+In the terminal, run:
+sam build
+
+In the left Explorer window, click to expand the .aws-sam folder. 
+Click to expand the build folder.
+
+- HelloWorldFunction is a directory that contains your app.py file and third-party dependencies that your application uses.
+
+Open the template.yaml file.
+
+
+Step 11
+In the bottom terminal window, run:
+
+sam deploy --guided
+
+At the Stack Name prompt, type: 
+
+MyAPIStack
+
+and press Enter.
+
+- The stack name is case sensitive, and later steps will fail if you do not enter the name exactly as it appears.
+
+At the Confirm changes prompt, press Enter to choose Yes (not shown).
+At the IAM role creation prompt, press Enter to choose Yes (not shown).
+At the Disable rollback prompt, press Enter to choose No (not shown).
+At the "Is this okay?" prompt, type y and press Enter.
+At the Save arguments prompt, press Enter to choose Yes (not shown).
+At the SAM configuration file prompt, press Enter to choose the samconfig.toml file (not shown).
+At the SAM configuration environment prompt, press Enter to choose default (not shown)
+
+At the "Deploy this changeset?" prompt, type y and press Enter
+
+After the stack create/update is completed, review the output
+
+
+Step 12
+Keep the VS Code IDE browser tab open. You return to it in later steps.
+
+In the AWS Management Console browser tab, in the top navigation bar search box, type:
+
+lambda
+
+In the search results, under Services, click Lambda
+
+On the Functions page, click the function name that starts with MyAPIStack-HelloWorldFunction-
+
+On the Code tab, in the Explorer window, open (double-click) the app.py file.
+In the file window, review the code
+
+In the top navigation bar search box, type:
+
+api
+
+In the search results, under Services, click API Gateway
+
+On the APIs page, click MyAPIStack
+
+In the Resources pane, click GET.
+In the /hello - GET - Method execution window, review the content
+
+In the left navigation pane, click Stages.
+In the Stages pane, click Prod.
+In the Stage details pane, under Invoke URL, click the copy icon to copy the provided UR
+
+In a new browser tab (or window) address bar, paste the Invoke URL that you just copied.
+2. At the end of the URL, type:
+
+/hello
+
+and press Enter.
+ 
+- Make a note of this URL or keep this
+
+
+Step 13
+Return to the VS Code IDE browser tab.
+2. In the left Explorer window, open the template.yaml file at the root of the MyAPI folder.
+
+- Make sure to open the file that is in the root of the MyAPI folder, near the bottom of the list
+
+In the file window, in the Properties section of HelloWorldFunction, to add the following code between lines 20–21, type:
+
+    AutoPublishAlias: live
+    DeploymentPreference:
+        Type: Canary10Percent5Minutes
+
+- Make sure to follow the yaml indentation
+
+In the left sidebar, click to expand the menu.
+Choose File.
+Choose Save
+
+Step 14
+In the bottom terminal window, run:
+
+sam validate
+
+- If you see errors, check the template for the correct indentation.  
+- You must update this template.yaml code in the later DIY section of this solution.
+
+In the terminal, run: 
+
+sam build
+
+Review the output
+
+In the terminal, run: 
+
+sam deploy
+
+In the terminal, review the CloudFormation stack changeset.
+2. At the "Deploy this changeset?" prompt, type y and press Enter.
+
+- Wait for stack create/update to be completed.
+
+
+Step 15
+In the AWS Management Console browser tab, navigate to the Functions page on the AWS Lambda console.
+
+- Remember you can use the Services search box (or click Services) on the top navigation bar to navigate to a different service console.
+
+Click the function name that starts with MyAPIStack-HelloWorldFunction-
+
+Click the Aliases tab.
+Review the live alias.  
+
+Step 16
+Return to the VS Code IDE browser tab.
+In the left Explorer window, in the hello_world folder, open the app.py file.
+In the file window, on line 9, below the statement "message": "hello world", type:
+
+"new_attribute": "I am a canary deployment"	
+
+- Make sure to follow the Python indentation as shown in the screenshot example.
+- You must update the app.py and template.yaml files in the later DIY section. (For example, you can replace canary deployment with linear deployment.) 
+
+In the left sidebar, click to expand the menu.
+Choose File.
+Choose Save
+
+
+Step 17
+In the bottom terminal window, run: 
+
+sam build
+
+In the terminal, run: 
+
+sam deploy
+
+In the terminal, review the CloudFormation stack changeset.
+2. At the "Deploy this changeset?" prompt, type y and press Enter.
+
+- Do not wait for the deployment to finish
+
+Step 18
+In the AWS Management Console browser tab, navigate to the Deployments page on the AWS CodeDeploy console.
+If a deployment is not displayed, click the section's refresh icon.
+
+- You might need to click it a few times.
+
+Choose the radio button to select the available deployment
+
+
+Step 19
+Review the Deployment status section.
+Review the Traffic shifting progress section.
+
+10 percent of your customer traffic is immediately shifted to your new version. After 5 minutes, all traffic is shifted to the new version. However, if your pre-hook/post-hook tests fail, or if a CloudWatch alarm is invoked, CodeDeploy rolls back your deployment.
+You can proceed while your traffic is shifting. 
+ 
+
+Step 20
+Navigate to the Functions page on the AWS Lambda console.
+2. Click the function name that starts with MyAPIStack-HelloWorldFunction-
+
+Click the Aliases tab.  
+Review the live alias.
+ 
+- Note the weight distribution
+
+In the test application browser tab, to test the application URL, click the browser page refresh icon.
+
+- The traffic is still shifting.
+- You have a 10 percent chance of getting the new content version, so your results might not match the screenshot example.
+
+
+Step 21
+In the AWS Management Console browser tab, navigate to the Deployments page on the AWS CodeDeploy console.
+Choose the available deployment.
+Click View details.
+
+Review the Deployment status section.
+Review the Traffic shifting progress section.
+
+- Wait for the traffic shifting to finish
+
+In the test application browser tab, to test the application URL, click the browser page refresh icon.
+Review the displayed output.
+
+
+Step 22
+DIY Goals
+→ Change the deployment preference to "Linear10PercentEvery1Minute".
+→ Deploy the project by using the new configuration
+
+
+    AutoPublishAlias: live
+    DeploymentPreference:
+        Type: Linear10PercentEvery1Minute
+
+**Update the app.py file**
+
+File -> Save
+
+IN terminal
+Sam Build
+
+then
+
+Sam Deploy
+
+Go back to the deployemnts status and wait for the traffic to succesfully finish
+`,
+    sequence: ["Block public access", "Review policy history", "Notify data owners"]
+  },
        {
     title: "Templating a Serverless Application using CloudFormation",
     category: "SECURITY",
