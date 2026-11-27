@@ -1,5 +1,356 @@
 
 export const projects = [
+        {
+    title: "Continious Delivery Pipeline ",
+    category: "SECURITY",
+    steps: "29 steps",
+    estimate: "20 min",
+    state: "Ready",
+    image: "/continious-delivery.png",
+    detail: ` Configuring API Canary deployment 
+    
+Step 1    
+Confirm region is set to N. Virginia (us-east-1)
+
+
+Step 2
+n the top navigation bar search box, type: 
+
+sagemaker ai
+
+2. In the search results, under Services, click Amazon SageMaker AI.
+n the left navigation pane, under Applications and IDEs, click SageMaker Studio.
+
+- You might need to click the menu icon (three lines) in the left side panel to expand the navigation pane.
+
+On the Amazon SageMaker Studio home page, click Open Studio.
+
+- SageMaker Studio opens in a new browser tab (or window). Keep the current browser tab open. You return to the SageMaker console in a later step.
+
+n the pop-up box, click Launch personal Studio
+
+
+Step 3
+In the Applications pane, click Code Editor.
+2. On the Code Editor page, for the Code Editor application, under Action, click Run.
+
+- The Code Editor application takes few minutes to start.
+
+Under Action, click Open.
+
+- The Code Editor application opens in a new browser tab (or window).
+
+
+Step 4
+In the left side panel, click the Exploration (two files) icon.
+
+In the Explorer window, click Open Folder.
+In the pop-up search box, choose /home/sagemaker-user/.
+Click OK
+
+In the pop-up box, choose the check box to select Trust the authors of all files...
+Click Yes, I trust the authors
+
+
+Step 5
+In the left side panel, click the menu icon (three lines) to expand the menu.
+Choose Terminal.
+Choose New Terminal.
+
+A command shell is launched.
+
+To create a my-repository folder, in the bottom terminal window, at the command prompt, run (type the command and press Enter):
+
+mkdir my-repository
+
+2. To change the directory to the my-repository folder, run:
+
+cd my-repository
+
+3. To create a SAM application, run:
+
+sam init
+
+
+Step 6
+This application implements a basic API backend, which consists of an Amazon API Gateway endpoint and an AWS Lambda function. When you send a GET request to the API Gateway endpoint, the Lambda function is invoked. This function returns a hello world message.
+- In the next steps, the number choices in the AWS SAM menus might be different from the numbers in the screenshot example.
+
+At the "Which template source would you like to use?" prompt, type the appropriate number to choose AWS Quick Start Templates and press Enter.
+At the "Choose an AWS Quick Start application template" prompt, type the appropriate number to choose Hello World Example and press Enter
+
+At the "Use the most popular runtime and package type? (python and zip) [y/N]:" prompt, type n and press Enter.
+At the "Which runtime would you like to use?" prompt, type the appropriate num
+
+At the package type prompt, type the appropriate number to choose Zip and press Enter.
+At the enable X-Ray tracing prompt, type n and press Enter.
+At the enable monitoring prompt, type n and press Enter.
+At the Structured Logging prompt, type n and press Enter.
+
+- If any additional questions about logging and monitoring appear, choose No
+
+Step 7
+At the Project name prompt, press Enter to keep the default.
+2. Review the Generating application section.
+
+- Make sure the Runtime value is python3.12
+
+Step 8
+n the Explorer window, click to expand the my-repository folder.
+2. Open (double-click) the samconfig.toml file.
+3. In the file window, under default.package.parameters, to change resolve_s3 from true, type false.
+4. In the left side panel, click the menu icon, choose File, and then choose Save (not shown).
+
+- To save, you can also use Crtl+S or Cmd+S (on Mac).
+
+5. In the Explorer window, review the buildspec.yaml file that was uploaded as part of the lab's prebuild process
+
+Step 9
+Open the buildspec.yaml file.
+In the file window, review the contents, including the placeholder text for the S3 bucket name.
+
+In the bottom terminal window, to list the available S3 buckets, run:
+aws s3 ls
+
+Select (highlight) and copy the bucket name that starts with sam-bucket-, and then paste it in the text editor of your choice on your device.
+
+In the file window, under build commands, on line 10, to replace <REPLACE - YOUR BUCKET NAME>, paste the bucket name that you just copied, and then, in the pop-up box (not shown), click Allow.
+On line 14, to replace <REPLACE - YOUR BUCKET NAME>, paste the same bucket name.
+In the left side panel, click the menu icon, and then choose File and Save (not shown).
+
+
+Step 10
+In the Explorer window, open the template.yaml file.
+
+- This file contains the AWS SAM template, which defines your application's AWS resources.
+
+In the file window, review the contents
+
+
+Step 11
+In the Explorer window, open the app.py file.
+In the file window, review the contents.
+
+
+Step 12
+In the bottom terminal window, to change directories, run:
+
+cd ..
+
+2. To install the zip library, run:
+
+sudo apt-get install zip
+
+3. To zip the my-repository folder, run:
+
+zip -r my-repository.zip my-repository/ -x "*.git*"
+
+
+Step 13
+Review the zipped contents.
+2. To copy the my-repository.zip file to the S3 bucket, replacing <YOUR_BUCKET_NAME> with the bucket name that you copied in an earlier step, run:
+
+aws s3 cp my-repository.zip s3://<YOUR_BUCKET_NAME>
+
+Step 14
+In the AWS Management Console browser tab, in the top navigation bar search box, type: 
+
+codebuild
+
+2. In the search results, under Services, click CodeBuild.
+
+Step 15
+On the Build projects page, click Create project
+
+For Project name, type: 
+
+sam-app-build
+
+For Source provider, on the dropdown list, choose Amazon S3.
+2. For Bucket, choose the bucket name that starts with sam-bucket-.
+3. For S3 object key or S3 folder, type:
+
+my-repository.zip
+
+For Provisioning model, Environment image, and Compute, review and keep the default options.
+2. For Operating System, choose Ubuntu.
+3. For Runtime(s), choose Standard.
+4. For Image, choose aws/codebuild/standard:5.0.
+5. For Image version, choose Always use the latest image for this runtime version
+
+For Service role, choose Existing service role.
+2. For Role ARN, choose the ARN that ends with lab-code-build-role-xxxxxxxx.
+3. Clear the checkbox to deselect Allow AWS CodeBuild to modify this service role...
+4. For Build specifications, choose Insert build commands.
+5. For Build commands, click Switch to editor
+
+Step 16
+Return to the Code Editor console in the other browser tab.
+2. In the Explorer window, open the buildspec.yaml file if it is not already open.
+3. In the file window, select (highlight) all the content, and then open the context (right-click) menu.
+4. Choose Copy
+
+
+Step 17
+In the previous browser tab, return to the Buildspec section on the AWS CodeBuild console.
+2. For Build commands, paste the file contents that you just copied.
+3. Scroll down to the bottom of the page, and then click Create build project (not shown).
+
+In the success alert, review the message.
+2. In the left navigation pane, under Pipeline, click Pipelines
+
+Step 18
+On the Pipelines page, click Create pipeline.
+
+In the Choose creation category option step, for Category, choose Build custom pipeline.
+2. Click Next
+
+In the Choose pipeline settings step, for Pipeline name, type: 
+
+sam-app-pipeline
+
+2. For Execution mode, choose Superseded.
+3. For Service role, choose Existing service role.
+4. For Role ARN, choose the ARN that ends with lab-code-pipeline-role-xxxxxxxx.
+5. Click Next
+
+In the Add source stage step, for Source provider, choose Amazon S3.
+2. For Bucket, choose the bucket name that starts with sam-bucket-.
+3. For S3 object key, type:
+
+my-repository.zip
+
+4. Click Next.
+
+In the Add build stage step, for Build provider, choose Other build providers.
+2. Below that, on the dropdown list, choose AWS CodeBuild.
+3. For Project name, choose sam-app-build.
+
+- You created this CodeBuild project in earlier steps.
+
+Scroll down to the bottom of the page, and then click Next (not shown).
+
+In the Add test stage step, click Skip test stage
+
+n the Add deploy stage step, for Deploy provider, choose AWS CloudFormation.
+2. For Region, choose United States (N. Virginia).
+3. For Action mode, choose Create or update a stack
+
+
+Step 19
+For Stack name, type: 
+pipeline-stack
+
+2. Under Template, for Artifact name, choose BuildArtifact.
+3. For File name, type: 
+
+my-repository/outputtemplate.yaml
+
+4. For Capabilities, choose CAPABILITY_IAM and CAPABILITY_AUTO_EXPAND.
+5. For Role name, choose the role that ends with lab-deploy-cloudformation-role.
+6. Scroll down to the bottom of the page, and then click Next (not shown).
+
+In the Review step, review all step settings.
+2. Click Create pipeline
+ 
+
+Step 20
+On the Pipeline tab, review the Source card.
+
+- If you are see a new pipeline experience alert, to follow along with the rest of the practice lab steps, click Go back to the old experience.ou have a 10 percent chance of getting the new content version, so your results might not match the screenshot example.
+
+Review the Build card.
+
+Review the Deploy card.
+
+- Confirm that the pipeline is fully deployed before you proceed. Deployment can take up to 10 minutes
+
+
+Step 21
+Navigate to the Stacks page on the AWS CloudFormation console.
+
+- Remember, on the top navigation bar, you can use the Services search box (or click Services) to navigate to a different service console.
+Under Stacks, choose pipeline-stack
+
+
+Step 22
+In the pipeline-stack pane, click the Outputs tab. 
+2. Review the keys and values.
+3. For the HelloWorldApi key, under Value, select (highlight) and copy the provided value. 
+
+- This value is the API invoke URL, similar to: https://xxx.execute-api.us-east-1.amazonaws.com/Prod/hello/
+
+Step 23
+In a new browser tab (or window) address bar, paste the API invoke URL that you just copied and press Enter (not shown).
+2. Review the message
+
+Step 24
+Return to the Code Editor browser tab, and then, in the Explorer window, click to expand the my-repository, sam-app, and hello_world folders.
+2. Open the app.py file.
+3. In the file window, on line 39, to change the message, type:
+
+"message":  "hello world -  continuous delivery activated!",
+
+- Make sure you keep the comma after the closing quote.
+
+Step 25
+In the bottom terminal window, to zip the changes, run:
+
+zip -r my-repository.zip my-repository/ -x "*.git*"
+
+3. To upload the zip file to S3, replacing <YOUR_BUCKET_NAME> with the full sam-bucket- name that you copied in an earlier step, run:
+
+aws s3 cp my-repository.zip
+s3://<YOUR_BUCKET_NAME>
+
+
+Step 26
+In the other browser tab, navigate to the Pipelines page on the AWS CodePipeline console.
+2. Click sam-app-pipeline.
+
+- If the pipeline doesn't automatically start, click Release change.
+
+1. On the Source card, to review the details, click inside the Source box.
+
+Click the Input tab.
+2. Review the input details.
+
+- PollForSourceChanges is set to false by default, which indicates that the pipeline is not invoked as soon as an updated .zip file is in the S3 bucket. This is why releasing the change was necessary.
+
+3. Next to this section, click the arrow to expand the left pane.
+
+Click to expand Build.
+2. Click to select Build AWS CodeBuild.
+3. On the Logs tab, review the the CodeBuild project logs generated while performing the build
+
+Click the Summary tab.
+2. Review the summary information.
+3. In the left pane, click to expand Deploy.
+
+Click Deploy AWS CloudFormation.
+2. On the Summary tab, review the deployment information.
+3. Under Status, review to confirm that the CloudFormation deployment for the updated change succeeded.
+
+- Wait for the status to display Succeeded before you continue to the next step
+
+Return to the API invoke URL browser tab, and then click the refresh icon (not shown).
+2. Review the updated message.
+
+Step 27 
+DIY Goals
+
+→ Configure an additional action in the deploy stage for manual approval
+
+Go to https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals-action-add.html
+
+Click on the build element and go to edit -> add the manuel process
+
+Redeploy the pipeline -> release
+
+
+`,
+    sequence: ["Block public access", "Review policy history", "Notify data owners"]
+  },
     {
     title: "Deploying API's gradually using Canary ",
     category: "SECURITY",
