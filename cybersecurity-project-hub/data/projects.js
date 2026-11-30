@@ -1,5 +1,291 @@
 
 export const projects = [
+    {
+    title: "Implementing Serverless Applications",
+    category: "SECURITY",
+    steps: "29 steps",
+    estimate: "20 min",
+    state: "Ready",
+    image: "/integrating-serverless.png",
+    detail: ` Implementing an SQS-based messaging system 
+    
+Step 1    
+Confirm region is set to N. Virginia (us-east-1)
+
+
+Step 2
+On the top navigation bar, review the Region selector to confirm that the Region is set to N. Virginia (us-east-1). 
+2. In the Services search box, type: 
+
+sqs
+
+In the search results, under Services, click Simple Queue Service.
+
+On the Amazon SQS console home page, click Create queue
+
+
+Step 3
+For Name, type:
+
+MyMessageQueue
+
+2. For Visibility timeout, type:
+
+60
+
+At the bottom of the page, click Create queue
+
+
+Step 4
+At the top of the MyMessageQueue page, click Send and receive messages
+
+In the Send message section, for Message body, type:
+
+This is a sample message sent to MyMessageQueue
+
+Click Send message
+
+In the success alert, click View details.
+
+In the pop-up box, review the contents.
+Click Done.
+
+
+Step 5
+In the Receive messages section, click Poll for messages.
+Click the available message ID.
+
+In the pop-up box, on the Body tab, review the message body.
+The message that you sent in the queue should be displayed.
+
+Click Done
+
+Choose the checkbox to select the available message ID.
+Click Delete
+
+In the pop-up box, click Delete
+
+
+Step 6
+At the top of the page, on the breadcrumb menu, click the name of your queue.
+
+In the Details section, under URL, click the copy icon to copy the provided URL, and then paste it in the text editor of your choice on your device.
+
+- You use this URL in a later step.
+
+
+Step 7
+In the top navigation bar search box, type:
+
+lambda
+
+In the search results, under Services, click Lambda.
+
+On the Functions page, click producer
+
+***lambda producer code***
+
+import boto3
+import json
+import time
+
+# Boto3 - DynamoDB Client - Mode Info: https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/dynamodb.html
+sqs = boto3.resource('sqs')
+
+# Replace Queue name with Queue URL from Account
+queue = sqs.Queue('Your-Queue-Name')
+
+# AWS Lambda Function that publishes a message at Queue
+def lambda_handler(event, context):
+
+    message = {
+        "coder_id": "123",
+        "spot_id": "321",
+        "timestamp": round(time.time() * 1000)
+    }
+    response = queue.send_message(MessageBody=json.dumps(message))
+
+    return response
+
+***EOC***
+
+On the Code tab, in the index.py window, review line 9.
+2. To replace the Your-Queue-Name placeholder, paste the queue URL that you copied in an earlier step.
+
+- Make sure the URL is contained within single quotation marks.
+
+In the left Explorer window, click Deploy.
+
+In the success alert, review the message.
+
+Step 8
+Click test
+
+In the pop-up box, click Create new test event
+
+In the Create new test event pane, for Event name, type: 
+
+TestEvent
+
+2. For Event sharing settings, keep the default setting of Private.
+3. For Event JSON, delete the current test data, leaving only the open and close brackets.
+4. Click Save.
+5. Click Invoke.
+
+In the Execution results window, review to confirm that the MessageId value is displayed and the HTTPStatusCode value is 200.
+
+- This indicates a successful test
+
+Step 9
+Navigate to the Queues page on the Amazon SQS console.
+
+- Remember you can use the Services search box (or click Services) on the top navigation bar to navigate to a different service console.
+
+Click the name of the queue that you created.
+
+Click Send and receive messages.
+
+In the Receive messages section, click Poll for messages.
+2. Click the ID of the received message
+
+In the pop-up box, on the Body tab, review the message from your Lambda function.
+2. Click Done
+
+
+Step 10
+On the top breadcrumb menu, click the name of your queue.
+
+Click the Lambda triggers tab.
+2. Click Configure Lambda function trigger
+
+For "Specify an AWS Lambda function available for this queue", on the dropdown list, choose the function name that contains consumer.
+2. Click Save.
+
+Under Status, review to confirmed that the Lambda trigger status has changed to Enabled.
+
+- You'll likely see a Creating status first, and you might need to click the section's refresh icon several times to see the updated Enabled status.
+
+
+Step 12
+Navigate to the Functions page on the AWS Lambda console.
+Click consumer
+
+On the Configuration tab, click Triggers.
+2. Review the queue that you created
+
+Click the Code tab.
+2. In the Explorer window, open (double-click) the index.py file.
+3. In the file window, review lines 13–14.
+
+-This code snippet checks that the payload
+contains coder_id. If not, it raises an erroR
+
+***Consumer Code that consumes events and writes at DynamoDB***
+
+import json
+import boto3
+
+# Boto3 - DynamoDB Client - Mode Info: https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/dynamodb.html
+sqs = boto3.resource('sqs')
+dynamodb = boto3.resource('dynamodb')
+
+# AWS Lambda Function that consumes event from Queue and writes at DynamoDB
+def lambda_handler(event, context):
+    if 'Records' in event:
+        for record in event['Records']:
+            payload = json.loads(record["body"])
+            if 'coder_id' not in payload:
+                raise ValueError('erro format')
+            else:
+                table = dynamodb.Table('checkinData')
+                table.put_item(
+                   Item={
+                        'coderId': payload['coder_id'],
+                        'timestamp': payload['timestamp'],
+                        'spotID': payload['spot_id']
+                        }
+                )
+
+    return {
+        'statusCode': 200,
+        'body': json.dumps(payload)
+    }
+
+***EOC***    
+
+
+Step 13
+At the top of the page, on the breadcrumb menu, click Functions.
+On the Functions page, click producer.
+
+On the Code tab, in the Explorer window, click Test.
+In the Execution results window, review the results
+
+Step 15
+Navigate to the Tables page on the Amazon DynamoDB console.
+2. Click checkinData
+
+On the checkinData page, click Explore table items
+
+In the Items returned section, review the items in the table.
+
+- Note that only two items were returned with the same coderId.
+
+Step 17
+Navigate to the Functions page on the AWS Lambda console.
+2. Click producer
+
+On the Code tab, open the index.py file.
+2. In the file window, review the coder_id value in the message variable (line 15).
+
+To remove coder_id from the message payload, delete line 15.
+2. Click Deploy.
+
+Click Test.
+2. After the test is completed, review the results
+
+Step 18
+Navigate to the Log groups page on the Amazon CloudWatch console.
+2. Click the /aws/lambda/consumer log group
+
+On the Log streams tab, click the most recent log stream
+
+In the Log events section, click to expand the line with [ERROR] in the message.
+2. Review the error output for the function
+
+Navigate to the Tables page on the Amazon DynamoDB console.
+Click checkinData.
+
+On the checkinData page, click Explore table items.
+. In the Items returned section, review to confirm that the Lambda consumer function did not create another item in the table due to the exception caused by the missing coder_id value 
+
+
+Step 20
+DIY Goaols
+
+Create new SQS Dead-letter queue -> Name it as you wish
+
+Go to the previeously created que MyMessageQue -> click Dead-letter queue
+Configure the Dead-letter que to be the newly created que with correct ARN 
+
+Navigate to the test insert and update the message to return 
+
+{
+  "coder_id": "123",
+  "spot_id": "321",
+  "timestamp": 26262626
+}
+
+and test the code succeeds. 
+
+Once all configured the SNS will automticaly trigger error handling to return messages to the newly created queue. 
+In SNS this function is automatically handled by AWS so no code or function is required.
+
+
+
+`,
+    sequence: ["Block public access", "Review policy history", "Notify data owners"]
+  },
         {
     title: "Continious Delivery Pipeline ",
     category: "SECURITY",
