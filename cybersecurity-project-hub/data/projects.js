@@ -1,6 +1,614 @@
 
 export const projects = [
     {
+    title: "Design a NoSQL Databse",
+    category: "SECURITY",
+    steps: "29 steps",
+    estimate: "20 min",
+    state: "Ready",
+    image: "/design-nosql-database.png",
+    detail: ` Design and Implement a DynamoDB table with a global secondary index
+    
+Step 1    
+Confirm region is set to N. Virginia (us-east-1)
+
+
+Step 2
+
+dynamodb
+
+In the search results, under Services, click DynamoDB
+
+In the left navigation pane, click Tables.
+On the Tables page, click the player_score table.
+
+Click Explore table items.
+
+Step 3
+In the Items returned section, for the partition key, review the player_name column.
+For the sort key, review the game_timestamp column.
+
+- In the player_score table, the combination of player_name and game_timestamp forms the composite primary key.
+
+For the attributes, review the game column and score column.
+To review the table's full contents, above these column headers, click the next page arrow.
+
+
+Step 4
+At the top of the page, click to expand Scan or query items.
+
+Choose Query.
+For player_name (Partition key), type:
+
+James Smith
+
+Click Run
+
+
+Step 5
+In the Items returned section, review the results.
+
+- You queried data for a specific player: James Smith
+
+
+Step 6
+At the top of the page, choose Scan.
+
+Click to expand Filters.
+
+For Attribute name, type:
+badge
+
+For Value, type: 
+Champs
+
+Click Run.
+
+In the success alert, review the number of read capacity units consumed.
+In the Items returned section (not shown), review the results
+
+
+Step 7
+Under Filters, click Add filter.
+
+For Attribute name, type:
+game
+
+For Value, type:
+Kart Brothers
+
+Click Run.
+
+In the success alert, review the number of read capacity units consumed.
+In the Items returned section 
+
+
+Step 8
+Navigate to the Instances page on the Amazon EC2 console.
+
+- Remember you can use the Services search box (or click Services) on the top navigation bar to navigate to a different service console.
+
+Choose the checkbox to select the NoSQL-Host instance.
+Click Connect
+
+Click the Session Manager tab.
+Click Connect.
+
+- The Session Manager terminal opens in a new browser tab (or window).
+
+
+Step 9
+In the terminal, at the command prompt, run (type the command and press Enter):
+sudo su - ec2-user
+
+This command logs you in as the ec2-user.
+You can also copy-paste this text. If you receive an undefined value when you paste this, try again.
+
+In the terminal, run:
+ls -l *.py
+
+Review the list of existing files.
+
+- The different Python scripts will test various aspects of querying a NoSQL database. 
+
+To view the code for script number one, on the command line, run:
+rich 1_player_score_get_item.py -n -g --pager
+
+Review the code. 
+
+- You can use the up and down arrows keys to scroll.
+
+2. On line 41 and 42, review the Key attributes being used to query a record. 
+3. To quit the script review, on your keyboard, press q (not shown).
+
+- You can also use the key combination Ctrl+C to exit the viewer.
+
+***Player Code to return player data from DynamoDB***
+
+import boto3
+from tabulate import tabulate
+import time
+
+TABLE_NAME = 'player_score'
+SECONDS_TO_MILIS = 1000
+
+
+def print_player_data(get_item_result):
+    player_data = get_item_result['Item']
+    print(tabulate([convert_player_data_to_array(player_data)],
+                   headers=['Name', 'Game', 'Score', 'Timestamp'],
+                   tablefmt='pretty'))
+    print('Total Items Returned: 1')
+
+
+def convert_player_data_to_array(player_data):
+    return [player_data['player_name'], player_data['game'],
+            player_data['score'], player_data['game_timestamp']]
+
+
+def print_capacity(get_item_result):
+    print('Consumed Capacity: '
+          + str(get_item_result['ConsumedCapacity']['CapacityUnits']))
+
+
+def print_data(dynamo_result, total_duration):
+    print_player_data(dynamo_result)
+    print_capacity(dynamo_result)
+    print('Duration: ' + str(total_duration) + ' miliseconds')
+
+
+if __name__ == "__main__":
+    dynamodb = boto3.resource('dynamodb')
+    score_table = dynamodb.Table(TABLE_NAME)
+
+    start_time = time.time()
+
+    player_game_data = score_table.get_item(
+        Key={
+            'player_name': 'James Smith',
+            'game_timestamp': 1461351017
+        },
+        ReturnConsumedCapacity='TOTAL')
+
+    end_time = time.time()
+    duration = int((end_time - start_time) * SECONDS_TO_MILIS)
+    print_data(player_game_data, duration)
+
+***EOC***   
+
+
+Step 10
+To initiate the first script, in the terminal, run: 
+
+python3 1_player_score_get_item.py
+
+2. Review the output.
+
+- Note the Consumed Capacity and Duration metrics
+
+Step 12
+Navigate to the Functions page on the AWS Lambda console.
+Click consumer
+
+On the Configuration tab, click Triggers.
+2. Review the queue that you created
+
+Click the Code tab.
+2. In the Explorer window, open (double-click) the index.py file.
+3. In the file window, review lines 13–14.
+
+-This code snippet checks that the payload
+contains coder_id. If not, it raises an erroR
+
+***Consumer Code that consumes events and writes at DynamoDB***
+
+import json
+import boto3
+
+# Boto3 - DynamoDB Client - Mode Info: https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/dynamodb.html
+sqs = boto3.resource('sqs')
+dynamodb = boto3.resource('dynamodb')
+
+# AWS Lambda Function that consumes event from Queue and writes at DynamoDB
+def lambda_handler(event, context):
+    if 'Records' in event:
+        for record in event['Records']:
+            payload = json.loads(record["body"])
+            if 'coder_id' not in payload:
+                raise ValueError('erro format')
+            else:
+                table = dynamodb.Table('checkinData')
+                table.put_item(
+                   Item={
+                        'coderId': payload['coder_id'],
+                        'timestamp': payload['timestamp'],
+                        'spotID': payload['spot_id']
+                        }
+                )
+
+    return {
+        'statusCode': 200,
+        'body': json.dumps(payload)
+    }
+
+***EOC***    
+
+
+Step 13
+To view the code for the second script, run:
+
+rich 2_player_score_query.py -n -g --pager
+
+***Code returning data from DynamoDB***
+
+import boto3
+from boto3.dynamodb.conditions import Attr, Key
+from tabulate import tabulate
+import time
+
+TABLE_NAME = 'player_score'
+SECONDS_TO_MILIS = 1000
+MAX_RECORDS_TO_PRINT = 5
+
+def print_player_data(dynamo_result, total_duration=None):
+    items_to_print = dynamo_result['Items']
+    total_records = len(items_to_print)
+    formated_records = convert_player_data_to_array(items_to_print)
+    print(tabulate(formated_records,
+                   headers=['Name', 'Game', 'Score', 'Timestamp', 'Badges'],
+                   tablefmt='pretty'))
+    print('Printed {} of {} records returned'.format(len(formated_records), total_records))
+    print_capacity(dynamo_result)
+    print('Duration: ' + str(total_duration) + ' miliseconds')
+
+def print_capacity(get_item_result):
+    print('Consumed Capacity: '
+          + str(get_item_result['ConsumedCapacity']['CapacityUnits']))
+
+
+def convert_player_data_to_array(items_to_print):
+    current_position = 0
+    array_to_print = []
+    while current_position < len(items_to_print) \
+        and current_position < MAX_RECORDS_TO_PRINT:
+        item_array = [items_to_print[current_position]['player_name'],
+                      items_to_print[current_position]['game'],
+                      items_to_print[current_position]['score'],
+                      items_to_print[current_position]['game_timestamp']]
+        if 'badge' in items_to_print[current_position]:
+            item_array.append(items_to_print[current_position]['badge'])
+        else:
+            item_array.append("")
+        array_to_print.append(item_array)
+        current_position = current_position + 1
+    return array_to_print
+
+
+if __name__ == "__main__":
+    dynamodb = boto3.resource('dynamodb')
+    score_table = dynamodb.Table(TABLE_NAME)
+
+    start_time = time.time()
+    player_game_data = score_table.query(
+        KeyConditionExpression=Key('player_name').eq('James Smith'),
+        ReturnConsumedCapacity='TOTAL')
+
+    end_time = time.time()
+
+    duration = int((end_time - start_time) * SECONDS_TO_MILIS)
+    print_player_data(player_game_data, duration)
+
+***EOC***    
+
+Review the code. 
+2. On lines 50 and 51, review the Key attributes being used to query the DynamoDB table. 
+3. To quit the script review, press q (not shown)
+
+Step 17
+To initiate the first script, in the terminal, run: 
+
+python3 1_player_score_get_item.py
+
+2. Review the output.
+
+- Note the Consumed Capacity and Duration metrics.
+
+
+Step 18
+To view the code for the second script, run:
+
+rich 2_player_score_query.py -n -g --pager
+
+***code to return scores from DynamoDB***
+
+import boto3
+from boto3.dynamodb.conditions import Attr, Key
+from tabulate import tabulate
+import time
+
+TABLE_NAME = 'player_score'
+SECONDS_TO_MILIS = 1000
+MAX_RECORDS_TO_PRINT = 5
+
+def print_player_data(dynamo_result, total_duration=None):
+    items_to_print = dynamo_result['Items']
+    total_records = len(items_to_print)
+    formated_records = convert_player_data_to_array(items_to_print)
+    print(tabulate(formated_records,
+                   headers=['Name', 'Game', 'Score', 'Timestamp', 'Badges'],
+                   tablefmt='pretty'))
+    print('Printed {} of {} records returned'.format(len(formated_records), total_records))
+    print_capacity(dynamo_result)
+    print('Duration: ' + str(total_duration) + ' miliseconds')
+
+def print_capacity(get_item_result):
+    print('Consumed Capacity: '
+          + str(get_item_result['ConsumedCapacity']['CapacityUnits']))
+
+
+def convert_player_data_to_array(items_to_print):
+    current_position = 0
+    array_to_print = []
+    while current_position < len(items_to_print) \
+        and current_position < MAX_RECORDS_TO_PRINT:
+        item_array = [items_to_print[current_position]['player_name'],
+                      items_to_print[current_position]['game'],
+                      items_to_print[current_position]['score'],
+                      items_to_print[current_position]['game_timestamp']]
+        if 'badge' in items_to_print[current_position]:
+            item_array.append(items_to_print[current_position]['badge'])
+        else:
+            item_array.append("")
+        array_to_print.append(item_array)
+        current_position = current_position + 1
+    return array_to_print
+
+
+if __name__ == "__main__":
+    dynamodb = boto3.resource('dynamodb')
+    score_table = dynamodb.Table(TABLE_NAME)
+
+    start_time = time.time()
+    player_game_data = score_table.query(
+        KeyConditionExpression=Key('player_name').eq('James Smith'),
+        ReturnConsumedCapacity='TOTAL')
+
+    end_time = time.time()
+
+    duration = int((end_time - start_time) * SECONDS_TO_MILIS)
+    print_player_data(player_game_data, duration)
+
+***EOC***
+
+Step 20
+To initiate the second script, in the terminal, run: 
+
+python3 2_player_score_query.py
+
+2. Review the output.
+
+- Note the Consumed Capacity and Duration metrics
+
+Step 21
+To view the code for the third script, run (not shown):
+
+rich 3_player_score_query_with_filter.py -n -g --pager
+
+2. Review the code. 
+3. On line 51, review the use of the FilterExpression to narrow down returned results.  
+4. To quit the script review, press q (not shown). 
+
+***code from DynamoDB***
+
+import boto3
+from boto3.dynamodb.conditions import Attr, Key
+from tabulate import tabulate
+import time
+
+TABLE_NAME = 'player_score'
+SECONDS_TO_MILIS = 1000
+MAX_RECORDS_TO_PRINT = 5
+
+def print_player_data(dynamo_result, total_duration=None):
+    items_to_print = dynamo_result['Items']
+    total_records = len(items_to_print)
+    formated_records = convert_player_data_to_array(items_to_print)
+    print(tabulate(formated_records,
+                   headers=['Name', 'Game', 'Score', 'Timestamp', 'Badges'],
+                   tablefmt='pretty'))
+    print('Printed {} of {} records returned'.format(len(formated_records), total_records))
+    print_capacity(dynamo_result)
+    print('Duration: ' + str(total_duration) + ' miliseconds')
+
+def print_capacity(get_item_result):
+    print('Consumed Capacity: '
+          + str(get_item_result['ConsumedCapacity']['CapacityUnits']))
+
+
+def convert_player_data_to_array(items_to_print):
+    current_position = 0
+    array_to_print = []
+    while current_position < len(items_to_print) \
+        and current_position < MAX_RECORDS_TO_PRINT:
+        item_array = [items_to_print[current_position]['player_name'],
+                      items_to_print[current_position]['game'],
+                      items_to_print[current_position]['score'],
+                      items_to_print[current_position]['game_timestamp']]
+        if 'badge' in items_to_print[current_position]:
+            item_array.append(items_to_print[current_position]['badge'])
+        else:
+            item_array.append("")
+        array_to_print.append(item_array)
+        current_position = current_position + 1
+    return array_to_print
+
+
+if __name__ == "__main__":
+    dynamodb = boto3.resource('dynamodb')
+    score_table = dynamodb.Table(TABLE_NAME)
+
+    start_time = time.time()
+    player_game_data = score_table.query(
+        KeyConditionExpression=Key('player_name').eq('James Smith'),
+        FilterExpression=Attr('badge').eq('Champs'),
+        ReturnConsumedCapacity='TOTAL')
+
+    end_time = time.time()
+
+    duration = int((end_time - start_time) * SECONDS_TO_MILIS)
+    print_player_data(player_game_data, duration)
+
+***EOC***    
+
+
+Step 22
+To initiate the third script, in the terminal, run: 
+python3 3_player_score_query_with_filter.py
+
+- The script queries a specific player (James Smith) and searches for games where he has received the Champs badge. 
+
+Review the output.
+
+- Note the Consumed Capacity and Duration metrics
+
+
+Step 23
+To view the code for the fourth script, run (not shown):
+rich 4_player_score_query_with_filter_and_limit.py -n -g --pager
+
+2. Review the code. 
+3. On line 52, review the use of the Limit parameter to limit how many records to evaluate.  
+4. To quit the script review, press q (not shown).
+
+
+Step 24
+To initiate the fourth script, in the terminal, run: 
+python3 4_player_score_query_with_filter_and_limit.py
+
+- The script queries a specific player (James Smith) and searches for games where he has received the Champs badge, but limits the query to the first five records found.
+
+2. Review the output.
+
+- No records were returned because the query did not find any records with a Champs badge in the first 5 items retrieved. Note the Consumed Capacity and Duration metrics.
+
+Go to the next step.
+
+Step 25
+To view the code for the fifth script, run (not shown):
+rich 5_player_score_scan.py -n -g --pager
+
+2. Review the code. 
+3. On lines 58 and 59, review the use of the scan DynamoDB Boto3 API and the use of the LastEvaulatedKey to deal with paging.  
+4. To quit the script review, press q (not shown)
+
+
+Step 26
+To initiate the fifth script, in the terminal, run: 
+python3 5_player_score_scan.py
+
+- The script scans all items in the table, looking for any players that have received the Champs badge.
+
+Review the output.
+
+- Note that only the first 10 records of 29 are displayed. 
+
+Select (highlight) and copy the Printed records returned, Consumed Capacity, and Duration data, and then paste it in the text editor of your choice on your device. 
+
+- You use these results in a later performance comparison
+
+
+Step 27
+In the previous browser tab, navigate to the Tables page on the Amazon DynamoDB console.
+
+- Keep the current Session Manager browser tab open. You return to it later.
+
+Click the player_score table
+
+
+Step 28
+To collapse the left navigation pane, click the X.
+2. Click the Indexes tab.
+3. Click Create index
+
+For the Partition key, type:
+
+badge
+
+2. For Data type, on the dropdown list, choose String.
+3. For Sort key, type:
+
+game
+
+4. For Data type, choose String. 
+5. Scroll down to the bottom of the page, and then click Create index (not shown).
+
+
+Step 29
+Under Status, review to confirm that the index status displays Active.
+
+- The index might take up to 5 minutes to be created.
+
+2. For the now active GSI, click Explore table items.
+
+Click to expand Scan or query items.
+2. Choose Query.
+3. For Select a table or index, choose Index - badge-game-index.
+4. For badge (Partition key), type:
+
+Champs
+
+5. Click Run.
+
+- Using the GSI (badge-game-index), you can quickly search for all players' games with Champs badges.
+
+6. In the Items returned section, review the results.
+7. At the top of the page, click View table details.
+8. Go to the next step.
+
+
+Step 30
+Click the Monitor tab.
+2. Scroll down to CloudWatch metrics
+
+Under Latency, review the metrics
+
+In the other browser tab, in the Session Manager terminal window, to view the code for the final script, run (not shown):
+
+rich 6_player_score_query_with_gsi.py -n -g --pager.
+
+- If the terminal has timed out, use earlier lab steps to reconnect.
+
+2. On line 9, review the code. 
+
+- This code defines use of the GSI created in an earlier step.
+
+On line 49, review the use of the IndexName parameter.
+2. To quit the script review, press q (not shown)
+
+
+Step 31
+In the terminal, run:
+python3 6_player_score_query_with_gsi.py
+
+2. In the output, review Consumed Capacity and Duration.
+
+- Using the badge-game-index, you can quickly access data of all players with Champs badges, sorted by game. 
+
+3. Compare these result with the results that you copied in an earlier step (not shown).
+
+- The output should show a reduction in consumed capacity and duration
+
+
+Step 32
+DIY Goals
+Create an additional global secondary index -> Use the correct partition key (game) and sort key (score)
+
+Repeat step 28 and change the Partition key name and Sort Key
+
+`,
+    sequence: ["Block public access", "Review policy history", "Notify data owners"]
+  },
+    {
     title: "Implementing Serverless Applications",
     category: "SECURITY",
     steps: "29 steps",
